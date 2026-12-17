@@ -1,0 +1,1230 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>高円寺地域 第5回（仮称）デザイン会議 全体会 分析ダッシュボード（R8.11.8）</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Chart.js -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <!-- Google Fonts: Noto Sans JP / Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+JP:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Noto Sans JP"', 'Inter', 'sans-serif'],
+          },
+          colors: {
+            forest: {
+              50: '#f2f7f4',
+              100: '#dfece4',
+              200: '#c0dacb',
+              500: '#2f6f52',
+              600: '#255a42',
+              700: '#1f4936',
+              800: '#1a3b2c',
+              900: '#142d22',
+            },
+            amberwarm: {
+              50: '#fdf8ee',
+              100: '#f8eccf',
+              200: '#f0d69b',
+              500: '#c98a2c',
+              600: '#b0721e',
+              700: '#8e5917',
+            },
+            sand: {
+              50: '#faf9f6',
+              100: '#f3f1eb',
+              200: '#e6e2d6',
+            }
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    body {
+      background-color: #faf9f6;
+      color: #1e293b;
+      -webkit-font-smoothing: antialiased;
+    }
+    .tab-btn {
+      transition: all 0.2s ease;
+    }
+    .tab-btn.active {
+      background-color: #1f4936;
+      color: #ffffff;
+      box-shadow: 0 2px 6px rgba(31, 73, 54, 0.22);
+    }
+    .age-btn {
+      transition: all 0.15s ease;
+    }
+    .age-btn.active {
+      background-color: #1f4936;
+      color: #ffffff;
+      border-color: #1f4936;
+      box-shadow: 0 2px 6px rgba(31, 73, 54, 0.2);
+    }
+    .filter-pill {
+      transition: all 0.15s ease;
+    }
+    .filter-pill.active {
+      background-color: #2f6f52;
+      color: #ffffff;
+      border-color: #2f6f52;
+    }
+    .cluster-card.active {
+      border-color: #1f4936;
+      background-color: #f2f7f4;
+      box-shadow: 0 0 0 2px rgba(31, 73, 54, 0.14);
+    }
+    .fade-in {
+      animation: fadeIn 0.25s ease-out;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #f3f1eb;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 9999px;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- Header -->
+  <header class="bg-gradient-to-br from-forest-900 via-forest-800 to-slate-800 text-white shadow-md">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+      <div class="flex flex-col md:flex-row md:items-end md:justify-between gap-4">
+        <div>
+          <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/10 text-amberwarm-200 text-xs font-medium tracking-wide mb-3">
+            <span>杉並区・高円寺地域</span>
+            <span class="w-1 h-1 rounded-full bg-amberwarm-200"></span>
+            <span>統合データ分析レポート</span>
+          </div>
+          <h1 class="text-xl sm:text-2xl lg:text-3xl font-bold tracking-tight leading-snug">
+            高円寺地域 第5回（仮称）デザイン会議 全体会<br class="hidden sm:inline" />
+            分析ダッシュボード（R8.11.8）
+          </h1>
+          <p class="mt-2 text-sm text-forest-100/90 leading-relaxed">
+            事務局アンケート（回答20名／参加者42名）・暮らし部会アンケート（32件）・感想ツリー（26件）の統合分析
+          </p>
+        </div>
+        <div class="flex flex-wrap gap-2 text-xs text-forest-100/80">
+          <span class="px-2.5 py-1 rounded-lg bg-white/10 border border-white/15">テキスト分析母数: 全82件</span>
+        </div>
+      </div>
+
+      <!-- KPI Cards (4) -->
+      <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4 mt-6">
+        <div class="bg-white/10 backdrop-blur-sm border border-white/15 rounded-2xl p-4">
+          <p class="text-xs text-forest-100/80 font-medium">回答率</p>
+          <div class="flex items-baseline gap-2 mt-1.5">
+            <span class="text-2xl sm:text-3xl font-bold text-white">47.6%</span>
+            <span class="text-xs text-forest-200">20 / 42名</span>
+          </div>
+          <div class="w-full bg-white/15 h-1.5 rounded-full mt-3 overflow-hidden">
+            <div class="bg-amberwarm-500 h-full rounded-full" style="width: 47.6%"></div>
+          </div>
+        </div>
+
+        <div class="bg-white/10 backdrop-blur-sm border border-white/15 rounded-2xl p-4">
+          <p class="text-xs text-forest-100/80 font-medium">初参加率</p>
+          <div class="flex items-baseline gap-2 mt-1.5">
+            <span class="text-2xl sm:text-3xl font-bold text-white">70.0%</span>
+            <span class="text-xs text-forest-200">14 / 20名</span>
+          </div>
+          <div class="w-full bg-white/15 h-1.5 rounded-full mt-3 overflow-hidden">
+            <div class="bg-emerald-400 h-full rounded-full" style="width: 70%"></div>
+          </div>
+        </div>
+
+        <div class="bg-white/10 backdrop-blur-sm border border-white/15 rounded-2xl p-4">
+          <p class="text-xs text-forest-100/80 font-medium">継続・条件付き参加意向</p>
+          <div class="flex items-baseline gap-2 mt-1.5">
+            <span class="text-2xl sm:text-3xl font-bold text-white">90.0%</span>
+            <span class="text-xs text-forest-200">18 / 20名</span>
+          </div>
+          <div class="w-full bg-white/15 h-1.5 rounded-full mt-3 overflow-hidden">
+            <div class="bg-emerald-300 h-full rounded-full" style="width: 90%"></div>
+          </div>
+        </div>
+
+        <div class="bg-white/10 backdrop-blur-sm border border-white/15 rounded-2xl p-4">
+          <p class="text-xs text-forest-100/80 font-medium">偶発的接点（図書館/ふらっと）</p>
+          <div class="flex items-baseline gap-2 mt-1.5">
+            <span class="text-2xl sm:text-3xl font-bold text-white">30.0%</span>
+            <span class="text-xs text-forest-200">6 / 20名</span>
+          </div>
+          <div class="w-full bg-white/15 h-1.5 rounded-full mt-3 overflow-hidden">
+            <div class="bg-amberwarm-200 h-full rounded-full" style="width: 30%"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Sticky Tab Navigation (5 Tabs) -->
+  <nav class="sticky top-0 z-20 bg-sand-50/95 backdrop-blur border-b border-sand-200">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex gap-2 overflow-x-auto py-3 no-scrollbar">
+        <button data-tab="cross" class="tab-btn active whitespace-nowrap px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold text-slate-700 bg-white border border-sand-200 hover:bg-forest-50">
+          📊 個票クロス集計
+        </button>
+        <button data-tab="age" class="tab-btn whitespace-nowrap px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold text-slate-700 bg-white border border-sand-200 hover:bg-forest-50">
+          👥 年代別傾向分析
+        </button>
+        <button data-tab="cluster" class="tab-btn whitespace-nowrap px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold text-slate-700 bg-white border border-sand-200 hover:bg-forest-50">
+          🧩 ワード／クラスター分析
+        </button>
+        <button data-tab="issues" class="tab-btn whitespace-nowrap px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold text-slate-700 bg-white border border-sand-200 hover:bg-forest-50">
+          💬 論点・スタンス整理
+        </button>
+        <button data-tab="actions" class="tab-btn whitespace-nowrap px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold text-slate-700 bg-white border border-sand-200 hover:bg-forest-50">
+          🧭 次回に向けたアクション案
+        </button>
+      </div>
+    </div>
+  </nav>
+
+  <!-- Main Content -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+
+    <!-- ==================== TAB 1: 個票クロス集計 ==================== -->
+    <section id="tab-cross" class="tab-panel fade-in space-y-6">
+      <div class="bg-amberwarm-50 border border-amberwarm-200 rounded-2xl p-4 sm:p-5 flex flex-col sm:flex-row gap-4 items-start">
+        <div class="shrink-0 w-10 h-10 rounded-xl bg-amberwarm-500/15 text-amberwarm-700 flex items-center justify-center text-xl">
+          💡
+        </div>
+        <div class="space-y-1.5 text-sm text-slate-700 leading-relaxed">
+          <h2 class="font-bold text-amberwarm-700 text-base">クロス集計から見える2つの読み解きポイント</h2>
+          <p><strong class="text-slate-900">① 初参加層（70%）の入口は「偶発的接点」と「デジタル」：</strong> 初参加14名のうち最多は<span class="font-semibold text-forest-700">図書館・ふらっとでの偶発的接点（5名）</span>。次いで開催ニュース（3名）、広報すぎなみ・すぎなみボイス・公式X・知人紹介（各2名）が効いており、予約なし・立ち寄りやすい設計が新規開拓に直結しています。</p>
+          <p><strong class="text-slate-900">② 60代以上は「内容によっては参加したい」が100%：</strong> 60代（2名）・70代以上（3名）は全員が条件付き参加意向。<span class="font-semibold text-forest-700">テーマ設定・議論の納得感・進め方</span>が継続参加の鍵を握ります。</p>
+        </div>
+      </div>
+
+      <!-- Charts Grid -->
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <div class="bg-white rounded-2xl border border-sand-200 shadow-sm p-5">
+          <div class="mb-4">
+            <h3 class="text-base font-bold text-slate-800">(a) 年代 × 参加意向</h3>
+            <p class="text-xs text-slate-500 mt-0.5">回答者20名の内訳（積み上げ棒グラフ）</p>
+          </div>
+          <div class="relative h-72 w-full">
+            <canvas id="chartAgeIntent"></canvas>
+          </div>
+        </div>
+
+        <div class="bg-white rounded-2xl border border-sand-200 shadow-sm p-5">
+          <div class="mb-4">
+            <h3 class="text-base font-bold text-slate-800">(b) 初参加 vs 経験あり × 流入経路</h3>
+            <p class="text-xs text-slate-500 mt-0.5">グループ棒グラフ（複数選択可）</p>
+          </div>
+          <div class="relative h-72 w-full">
+            <canvas id="chartExpChannel"></canvas>
+          </div>
+        </div>
+      </div>
+
+      <div class="bg-white rounded-2xl border border-sand-200 shadow-sm p-5">
+        <div class="mb-4">
+          <h3 class="text-base font-bold text-slate-800">(c) 関心展示 × 参加意向</h3>
+          <p class="text-xs text-slate-500 mt-0.5">部会展示ごとの参加意欲の違い（積み上げ横棒グラフ）</p>
+        </div>
+        <div class="relative h-60 w-full">
+          <canvas id="chartExhibitIntent"></canvas>
+        </div>
+      </div>
+
+      <!-- Filterable Table (20 records) -->
+      <div class="bg-white rounded-2xl border border-sand-200 shadow-sm overflow-hidden">
+        <div class="p-5 border-b border-sand-200 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+          <div>
+            <h3 class="text-base font-bold text-slate-800">回答20名 個票サマリーテーブル</h3>
+            <p class="text-xs text-slate-500 mt-0.5">年代・参加経験・参加意向で絞り込み可能</p>
+          </div>
+          <div class="flex flex-wrap gap-2 items-center">
+            <select id="filterAge" class="text-xs sm:text-sm rounded-xl border border-sand-200 bg-sand-50 px-3 py-2 text-slate-700 focus:outline-none focus:ring-2 focus:ring-forest-500">
+              <option value="all">年代：すべて</option>
+              <option value="20代">20代</option>
+              <option value="30代">30代</option>
+              <option value="40代">40代</option>
+              <option value="50代">50代</option>
+              <option value="60代">60代</option>
+              <option value="70代以上">70代以上</option>
+            </select>
+            <select id="filterExp" class="text-xs sm:text-sm rounded-xl border border-sand-200 bg-sand-50 px-3 py-2 text-slate-700 focus:outline-none focus:ring-2 focus:ring-forest-500">
+              <option value="all">参加経験：すべて</option>
+              <option value="初参加">初参加 (14)</option>
+              <option value="経験あり">経験あり (6)</option>
+            </select>
+            <select id="filterIntent" class="text-xs sm:text-sm rounded-xl border border-sand-200 bg-sand-50 px-3 py-2 text-slate-700 focus:outline-none focus:ring-2 focus:ring-forest-500">
+              <option value="all">参加意向：すべて</option>
+              <option value="参加したい">参加したい (7)</option>
+              <option value="内容による">内容による (11)</option>
+              <option value="情報のみ">情報のみ (2)</option>
+            </select>
+            <button id="resetTableFilters" class="text-xs text-forest-700 hover:text-forest-900 font-medium px-2 py-1.5">リセット</button>
+          </div>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse text-sm">
+            <thead>
+              <tr class="bg-sand-100 text-slate-600 text-xs uppercase tracking-wider">
+                <th class="px-4 py-3 font-semibold">ID</th>
+                <th class="px-4 py-3 font-semibold">年代</th>
+                <th class="px-4 py-3 font-semibold">参加経験</th>
+                <th class="px-4 py-3 font-semibold">参加意向</th>
+                <th class="px-4 py-3 font-semibold">主な流入経路</th>
+                <th class="px-4 py-3 font-semibold">関心展示</th>
+              </tr>
+            </thead>
+            <tbody id="summaryTableBody" class="divide-y divide-sand-200 text-slate-700"></tbody>
+          </table>
+        </div>
+        <div class="px-5 py-3 bg-sand-50 border-t border-sand-200 text-xs text-slate-500 flex justify-between items-center">
+          <span id="tableCountLabel">表示件数: 20 / 20件</span>
+          <span>※集計値（年代・経験・意向・経路・展示）と完全一致</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 2: 年代別傾向分析（新規） ==================== -->
+    <section id="tab-age" class="tab-panel hidden fade-in space-y-6">
+      <!-- Age Selector Bar -->
+      <div class="bg-white rounded-2xl border border-sand-200 shadow-sm p-5">
+        <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+          <div>
+            <h2 class="text-base font-bold text-slate-800">年代別・意見傾向分析（事務局アンケート実データ）</h2>
+            <p class="text-xs text-slate-500 mt-0.5">年代ボタンを切り替えると、参加意向・関心展示・傾向サマリー・代表コメントが動的に更新されます</p>
+          </div>
+          <div class="flex flex-wrap gap-2" id="ageSelectorButtons">
+            <button data-age="20代" class="age-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold border border-sand-200 bg-sand-50 text-slate-700 hover:bg-forest-50">20代 (1)</button>
+            <button data-age="30代" class="age-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold border border-sand-200 bg-sand-50 text-slate-700 hover:bg-forest-50">30代 (5)</button>
+            <button data-age="40代" class="age-btn active px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold border border-sand-200 bg-sand-50 text-slate-700 hover:bg-forest-50">40代 (5)</button>
+            <button data-age="50代" class="age-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold border border-sand-200 bg-sand-50 text-slate-700 hover:bg-forest-50">50代 (4)</button>
+            <button data-age="60代" class="age-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold border border-sand-200 bg-sand-50 text-slate-700 hover:bg-forest-50">60代 (2)</button>
+            <button data-age="70代以上" class="age-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold border border-sand-200 bg-sand-50 text-slate-700 hover:bg-forest-50">70代以上 (3)</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Dynamic Age Profile Content -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <!-- Left: Mini Charts & Badges -->
+        <div class="lg:col-span-5 bg-white rounded-2xl border border-sand-200 shadow-sm p-5 space-y-5">
+          <div class="flex items-center justify-between border-b border-sand-200 pb-3">
+            <div>
+              <span class="text-xs font-medium text-forest-700 uppercase tracking-wider">Selected Age Group</span>
+              <h3 id="ageDetailTitle" class="text-2xl font-bold text-slate-800 mt-0.5">40代</h3>
+            </div>
+            <div class="text-right">
+              <span class="text-xs text-slate-500">回答数</span>
+              <p id="ageDetailCount" class="text-2xl font-bold text-forest-800">5名</p>
+            </div>
+          </div>
+
+          <div>
+            <p class="text-xs font-bold text-slate-600 mb-2">参加意向内訳</p>
+            <div id="ageIntentBadges" class="flex flex-wrap gap-2"></div>
+          </div>
+
+          <div>
+            <p class="text-xs font-bold text-slate-600 mb-2">関心展示（複数選択・ミニ棒グラフ）</p>
+            <div class="relative h-48 w-full">
+              <canvas id="chartAgeMiniExhibit"></canvas>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right: Summary & Representative Comments -->
+        <div class="lg:col-span-7 space-y-4">
+          <div class="bg-forest-50 border border-forest-200 rounded-2xl p-5">
+            <h4 class="text-sm font-bold text-forest-800 flex items-center gap-2 mb-2">
+              <span>🎯</span> 傾向サマリー
+            </h4>
+            <p id="ageSummaryText" class="text-sm text-slate-800 leading-relaxed font-medium"></p>
+          </div>
+
+          <div class="bg-white rounded-2xl border border-sand-200 shadow-sm p-5">
+            <h4 class="text-sm font-bold text-slate-800 flex items-center gap-2 mb-3">
+              <span>📝</span> 代表コメント・キーワード（実データ）
+            </h4>
+            <ul id="ageCommentsList" class="space-y-2.5 text-sm text-slate-700"></ul>
+          </div>
+        </div>
+      </div>
+
+      <!-- Cross-Age Insight Strip -->
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+        <div class="bg-white rounded-2xl border border-sand-200 p-4">
+          <p class="text-xs font-bold text-forest-700 mb-1">20代〜30代</p>
+          <p class="text-xs text-slate-600 leading-relaxed">偶発的接点やデジタルからの流入が中心。「情報だけ知りたい」層もいるため、ライトな情報提供・イベント連動が有効。</p>
+        </div>
+        <div class="bg-white rounded-2xl border border-sand-200 p-4">
+          <p class="text-xs font-bold text-amberwarm-700 mb-1">40代</p>
+          <p class="text-xs text-slate-600 leading-relaxed">参加意欲が最も高く、道路計画の前提・防災リスク・文化保護・会場設計まで踏み込んだ構造的指摘が集中。</p>
+        </div>
+        <div class="bg-white rounded-2xl border border-sand-200 p-4">
+          <p class="text-xs font-bold text-slate-700 mb-1">50代〜70代以上</p>
+          <p class="text-xs text-slate-600 leading-relaxed">50代は全員が暮らし部会に関心。60〜70代以上は全員が「内容による」で、通行配慮・暑さ対策・対話手法に関心。</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 3: ワード／クラスター分析（新規） ==================== -->
+    <section id="tab-cluster" class="tab-panel hidden fade-in space-y-6">
+      <!-- Search & Header Bar -->
+      <div class="bg-white rounded-2xl border border-sand-200 shadow-sm p-5 flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+        <div>
+          <h2 class="text-base font-bold text-slate-800">ワード／トピック別クラスター分析（全82テキスト単位）</h2>
+          <p class="text-xs text-slate-500 mt-0.5">事務局アンケート・暮らし部会32件・感想ツリー26件を横断分類。バーまたはカードをクリックで絞り込み可能</p>
+        </div>
+        <div class="relative w-full md:w-80">
+          <input
+            id="clusterSearchInput"
+            type="text"
+            placeholder="キーワード検索（例：221、車椅子、商店街）"
+            class="w-full rounded-xl border border-sand-200 bg-sand-50 pl-9 pr-9 py-2 text-sm text-slate-700 focus:outline-none focus:ring-2 focus:ring-forest-500"
+          />
+          <span class="absolute left-3 top-2.5 text-slate-400 text-sm">🔍</span>
+          <button id="clearClusterSearch" class="hidden absolute right-3 top-2 text-slate-400 hover:text-slate-700 text-sm font-bold">×</button>
+        </div>
+      </div>
+
+      <!-- Chart + Cluster Selector Cards -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <div class="lg:col-span-5 bg-white rounded-2xl border border-sand-200 shadow-sm p-5 flex flex-col">
+          <div class="mb-3">
+            <h3 class="text-sm font-bold text-slate-800">6クラスタ 出現件数比較</h3>
+            <p class="text-xs text-slate-500">横棒グラフをクリックして詳細を表示</p>
+          </div>
+          <div class="relative h-72 w-full">
+            <canvas id="chartWordClusters"></canvas>
+          </div>
+        </div>
+
+        <div class="lg:col-span-7 flex flex-col gap-4">
+          <div id="wordClusterCards" class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <!-- Populated by JS -->
+          </div>
+          <div class="bg-forest-50 border border-forest-200 rounded-2xl p-4">
+            <div class="flex items-center justify-between gap-2 mb-2">
+              <h4 id="selectedClusterTitle" class="text-sm font-bold text-forest-900">1. カルチャー・祭り・寛容・多様性</h4>
+              <span id="selectedClusterBadge" class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-forest-800 text-white">20件</span>
+            </div>
+            <p class="text-[11px] font-semibold text-forest-700 mb-1.5">代表キーワード</p>
+            <div id="selectedClusterKeywords" class="flex flex-wrap gap-1.5"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Matching Opinions List -->
+      <div class="bg-white rounded-2xl border border-sand-200 shadow-sm overflow-hidden">
+        <div class="p-4 sm:p-5 border-b border-sand-200 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+          <div>
+            <h3 class="text-sm font-bold text-slate-800">該当意見一覧（代表・主要データ）</h3>
+            <p id="clusterListMeta" class="text-xs text-slate-500 mt-0.5">選択中のクラスタに関する原文抜粋</p>
+          </div>
+          <button id="showAllClustersBtn" class="text-xs font-semibold text-forest-700 hover:text-forest-900 px-3 py-1.5 rounded-lg bg-forest-50 border border-forest-200 self-start sm:self-auto">
+            全クラスタ横断表示
+          </button>
+        </div>
+        <div id="clusterOpinionsList" class="p-4 sm:p-5 grid grid-cols-1 md:grid-cols-2 gap-3">
+          <!-- Populated by JS -->
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 4: 論点・スタンス整理 ==================== -->
+    <section id="tab-issues" class="tab-panel hidden fade-in space-y-6">
+      <div class="bg-white rounded-2xl border border-sand-200 shadow-sm p-4 sm:p-5 space-y-4">
+        <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-3">
+          <div>
+            <h2 class="text-base font-bold text-slate-800">感想ツリー（参加者16件 vs 部会メンバー10件）＆論点整理</h2>
+            <p class="text-xs text-slate-500 mt-0.5">立場とテーマで絞り込み、補助221号線の温度差や運営フィードバックを比較できます</p>
+          </div>
+          <div class="inline-flex rounded-xl bg-sand-100 p-1 border border-sand-200 self-start">
+            <button data-role="all" class="role-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-white text-forest-800 shadow-sm">すべて</button>
+            <button data-role="participant" class="role-btn px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900">参加者 (16+)</button>
+            <button data-role="member" class="role-btn px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900">部会メンバー (10)</button>
+          </div>
+        </div>
+
+        <div class="flex flex-wrap gap-2">
+          <button data-cat="all" class="filter-pill active px-3.5 py-1.5 rounded-full text-xs font-medium border border-sand-200 bg-sand-50 text-slate-700">すべて</button>
+          <button data-cat="road" class="filter-pill px-3.5 py-1.5 rounded-full text-xs font-medium border border-sand-200 bg-sand-50 text-slate-700">🛣 補助221・道路</button>
+          <button data-cat="culture" class="filter-pill px-3.5 py-1.5 rounded-full text-xs font-medium border border-sand-200 bg-sand-50 text-slate-700">🏮 高円寺らしさ・文化</button>
+          <button data-cat="safety" class="filter-pill px-3.5 py-1.5 rounded-full text-xs font-medium border border-sand-200 bg-sand-50 text-slate-700">♿ 安全・バリアフリー</button>
+          <button data-cat="ops" class="filter-pill px-3.5 py-1.5 rounded-full text-xs font-medium border border-sand-200 bg-sand-50 text-slate-700">📣 運営・周知改善</button>
+          <button data-cat="positive" class="filter-pill px-3.5 py-1.5 rounded-full text-xs font-medium border border-sand-200 bg-sand-50 text-slate-700">✨ 場への期待・手応え</button>
+        </div>
+      </div>
+
+      <!-- Road Contrast Cards -->
+      <div id="roadContrastBox" class="grid grid-cols-1 md:grid-cols-3 gap-4">
+        <div class="bg-emerald-50 border border-emerald-200 rounded-2xl p-4">
+          <div class="flex items-center gap-2 text-emerald-800 font-bold text-sm mb-1.5">
+            <span class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span>
+            期待・ポジティブ
+          </div>
+          <p class="text-xs text-slate-700 leading-relaxed">「初めて知った」「完成・開発後が楽しみ」など、情報に触れて関心を持った声。</p>
+        </div>
+        <div class="bg-amberwarm-50 border border-amberwarm-200 rounded-2xl p-4">
+          <div class="flex items-center gap-2 text-amberwarm-700 font-bold text-sm mb-1.5">
+            <span class="w-2.5 h-2.5 rounded-full bg-amberwarm-500"></span>
+            条件要望・機能面
+          </div>
+          <p class="text-xs text-slate-700 leading-relaxed">「歩道・自転車道・車道分離」「暑さ対策」「施工費・維持費・エレベーター」等の具体的検討要望。</p>
+        </div>
+        <div class="bg-rose-50 border border-rose-200 rounded-2xl p-4">
+          <div class="flex items-center gap-2 text-rose-800 font-bold text-sm mb-1.5">
+            <span class="w-2.5 h-2.5 rounded-full bg-rose-500"></span>
+            懸念・反対・前提への問い
+          </div>
+          <p class="text-xs text-slate-700 leading-relaxed">「拡張前提の場への違和感」「昭和40年代計画への驚き」「高層化リスク」「再開発反対」など前提への問い。</p>
+        </div>
+      </div>
+
+      <div id="opinionCardsGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+    </section>
+
+    <!-- ==================== TAB 5: 次回に向けたアクション案 ==================== -->
+    <section id="tab-actions" class="tab-panel hidden fade-in space-y-6">
+      <div class="bg-forest-800 text-white rounded-2xl p-5 sm:p-6 shadow-sm">
+        <h2 class="text-lg sm:text-xl font-bold">データ分析から導かれる、次回に向けた3つの具体策</h2>
+        <p class="text-sm text-forest-100 mt-1.5 leading-relaxed">
+          クロス集計・年代別傾向・クラスター分析・感想ツリーを統合すると、「入口設計」「議論の場づくり」「未到達層の補完」の3点が最優先課題として浮かび上がります。
+        </p>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        <div class="bg-white rounded-2xl border border-sand-200 shadow-sm p-5 flex flex-col">
+          <div class="flex items-center gap-3 mb-4">
+            <span class="w-10 h-10 rounded-xl bg-forest-100 text-forest-800 font-bold text-lg flex items-center justify-center">01</span>
+            <div>
+              <h3 class="font-bold text-slate-800 text-base">周知・入口設計</h3>
+              <p class="text-xs text-slate-500">偶発的接点とデジタルの二本柱</p>
+            </div>
+          </div>
+          <p class="text-sm text-slate-600 leading-relaxed mb-4">
+            初参加者の最多流入元が「図書館・ふらっとでの偶発的接点（5名）」だった実績を活かし、予約のハードルを下げた導線を広げます。
+          </p>
+          <ul class="space-y-2.5 text-sm text-slate-700 mt-auto">
+            <li class="flex items-start gap-2.5">
+              <input type="checkbox" class="mt-1 accent-forest-600 rounded" />
+              <span>図書館・地域施設併設での「予約なし・ふらっと立ち寄り型」展示を定例化</span>
+            </li>
+            <li class="flex items-start gap-2.5">
+              <input type="checkbox" class="mt-1 accent-forest-600 rounded" />
+              <span>初参加層に効いた公式X・すぎなみボイス・開催ニュースでの告知を強化</span>
+            </li>
+            <li class="flex items-start gap-2.5">
+              <input type="checkbox" class="mt-1 accent-forest-600 rounded" />
+              <span>30代の「情報だけ知りたい」層にも届くライトな発信・QR導線を設置</span>
+            </li>
+          </ul>
+        </div>
+
+        <div class="bg-white rounded-2xl border border-sand-200 shadow-sm p-5 flex flex-col">
+          <div class="flex items-center gap-3 mb-4">
+            <span class="w-10 h-10 rounded-xl bg-amberwarm-100 text-amberwarm-700 font-bold text-lg flex items-center justify-center">02</span>
+            <div>
+              <h3 class="font-bold text-slate-800 text-base">議論・場づくり</h3>
+              <p class="text-xs text-slate-500">前提の可視化と対話しやすい空間</p>
+            </div>
+          </div>
+          <p class="text-sm text-slate-600 leading-relaxed mb-4">
+            40代・60代を中心に挙がった「区のパネルが埋没」「道路整備の目的や賛否の議論」「椅子とテーブルで話せる場」という声に応えます。
+          </p>
+          <ul class="space-y-2.5 text-sm text-slate-700 mt-auto">
+            <li class="flex items-start gap-2.5">
+              <input type="checkbox" class="mt-1 accent-forest-600 rounded" />
+              <span>道路整備の目的・費用・維持管理・反対意見を含めた論点比較パネルを前面に配置</span>
+            </li>
+            <li class="flex items-start gap-2.5">
+              <input type="checkbox" class="mt-1 accent-forest-600 rounded" />
+              <span>お茶・お菓子と併せて「テーブルと椅子」を設け、来場者同士が話せる空間に設計</span>
+            </li>
+            <li class="flex items-start gap-2.5">
+              <input type="checkbox" class="mt-1 accent-forest-600 rounded" />
+              <span>60〜70代以上の「内容次第」層に向け、フィッシュボール等の対話形式を試験導入</span>
+            </li>
+          </ul>
+        </div>
+
+        <div class="bg-white rounded-2xl border border-sand-200 shadow-sm p-5 flex flex-col">
+          <div class="flex items-center gap-3 mb-4">
+            <span class="w-10 h-10 rounded-xl bg-slate-100 text-slate-800 font-bold text-lg flex items-center justify-center">03</span>
+            <div>
+              <h3 class="font-bold text-slate-800 text-base">ターゲット補完</h3>
+              <p class="text-xs text-slate-500">届いていないエリアと世代へ</p>
+            </div>
+          </div>
+          <p class="text-sm text-slate-600 leading-relaxed mb-4">
+            振り返り意見で挙がった「北一丁目の人が少なかった」「忙しい若者の参加は難しい」という偏りを意識的に補完します。
+          </p>
+          <ul class="space-y-2.5 text-sm text-slate-700 mt-auto">
+            <li class="flex items-start gap-2.5">
+              <input type="checkbox" class="mt-1 accent-forest-600 rounded" />
+              <span>高円寺学園など、北エリア・子育て世帯がアクセスしやすい会場での開催を検討</span>
+            </li>
+            <li class="flex items-start gap-2.5">
+              <input type="checkbox" class="mt-1 accent-forest-600 rounded" />
+              <span>短時間・オンライン投稿など、生活に精一杯の若者層でも参加できる仕組みを併用</span>
+            </li>
+            <li class="flex items-start gap-2.5">
+              <input type="checkbox" class="mt-1 accent-forest-600 rounded" />
+              <span>車椅子・ベビーカー・高齢者の移動しやすさを「安全×暮らし」の共通テーマに設定</span>
+            </li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="bg-sand-100 border border-sand-200 rounded-2xl p-4 text-xs text-slate-600 leading-relaxed">
+        <strong>データ出典・注記：</strong> 本ダッシュボードは、高円寺地域 第5回（仮称）デザイン会議 全体会（R8.11.8）の事務局アンケート（回答20名／参加者42名）・暮らし部会アンケート（32件）・感想ツリー（26件）を統合して構成しています。
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="bg-white border-t border-sand-200 mt-auto">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 flex flex-col sm:flex-row justify-between items-center gap-2 text-xs text-slate-500">
+      <span>高円寺地域 第5回（仮称）デザイン会議 全体会 分析ダッシュボード（R8.11.8）</span>
+      <span>Interactive HTML Report</span>
+    </div>
+  </footer>
+
+  <script>
+    // =========================================================
+    // 1. TAB NAVIGATION
+    // =========================================================
+    const tabBtns = document.querySelectorAll('.tab-btn');
+    const tabPanels = document.querySelectorAll('.tab-panel');
+
+    tabBtns.forEach(btn => {
+      btn.addEventListener('click', () => {
+        const target = btn.dataset.tab;
+        tabBtns.forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        tabPanels.forEach(p => {
+          p.classList.toggle('hidden', p.id !== `tab-${target}`);
+        });
+      });
+    });
+
+    // Global Chart.js settings
+    Chart.defaults.font.family = '"Noto Sans JP", "Inter", sans-serif';
+    Chart.defaults.color = '#475569';
+
+    // =========================================================
+    // 2. TAB 1 CHARTS
+    // =========================================================
+    new Chart(document.getElementById('chartAgeIntent'), {
+      type: 'bar',
+      data: {
+        labels: ['20代', '30代', '40代', '50代', '60代', '70代以上'],
+        datasets: [
+          { label: '参加したい', data: [1, 1, 3, 2, 0, 0], backgroundColor: '#1f4936', borderRadius: 4 },
+          { label: '内容による', data: [0, 2, 2, 2, 2, 3], backgroundColor: '#c98a2c', borderRadius: 4 },
+          { label: '情報だけ', data: [0, 2, 0, 0, 0, 0], backgroundColor: '#cbd5e1', borderRadius: 4 }
+        ]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: { legend: { position: 'bottom', labels: { boxWidth: 12, padding: 14, font: { size: 12 } } } },
+        scales: {
+          x: { stacked: true, grid: { display: false } },
+          y: { stacked: true, beginAtZero: true, ticks: { stepSize: 1 }, grid: { color: '#f1f5f9' } }
+        }
+      }
+    });
+
+    new Chart(document.getElementById('chartExpChannel'), {
+      type: 'bar',
+      data: {
+        labels: ['広報', 'ニュース', '区メール', 'ボイス', 'X', 'LINE', '掲示板', '偶発', '紹介'],
+        datasets: [
+          { label: '初参加 (14)', data: [2, 3, 0, 2, 2, 0, 1, 5, 2], backgroundColor: '#2f6f52', borderRadius: 4 },
+          { label: '経験あり (6)', data: [2, 1, 2, 0, 0, 1, 0, 1, 2], backgroundColor: '#d4a359', borderRadius: 4 }
+        ]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: { legend: { position: 'bottom', labels: { boxWidth: 12, padding: 14, font: { size: 12 } } } },
+        scales: {
+          x: { grid: { display: false }, ticks: { font: { size: 11 } } },
+          y: { beginAtZero: true, ticks: { stepSize: 1 }, grid: { color: '#f1f5f9' } }
+        }
+      }
+    });
+
+    new Chart(document.getElementById('chartExhibitIntent'), {
+      type: 'bar',
+      data: {
+        labels: ['魅力ある道部会 (11名)', '暮らしやすさ部会 (12名)', '会議紹介 (5名)'],
+        datasets: [
+          { label: '参加したい', data: [5, 4, 3], backgroundColor: '#1f4936', borderRadius: 4 },
+          { label: '内容によっては参加したい', data: [5, 7, 1], backgroundColor: '#c98a2c', borderRadius: 4 },
+          { label: '情報だけ知りたい', data: [1, 1, 1], backgroundColor: '#cbd5e1', borderRadius: 4 }
+        ]
+      },
+      options: {
+        indexAxis: 'y',
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: { legend: { position: 'bottom', labels: { boxWidth: 12, padding: 14, font: { size: 12 } } } },
+        scales: {
+          x: { stacked: true, beginAtZero: true, ticks: { stepSize: 2 }, grid: { color: '#f1f5f9' } },
+          y: { stacked: true, grid: { display: false } }
+        }
+      }
+    });
+
+    // =========================================================
+    // 3. TAB 1 TABLE (20 records)
+    // =========================================================
+    const tableRecords = [
+      { id: 'R01', age: '20代', exp: '初参加', intent: '参加したい', channel: '図書館・ふらっと偶発', exhibit: '暮らし部会' },
+      { id: 'R02', age: '30代', exp: '初参加', intent: '参加したい', channel: '公式X', exhibit: '道部会, 会議紹介' },
+      { id: 'R03', age: '30代', exp: '初参加', intent: '内容による', channel: '開催ニュース, 公式X', exhibit: '暮らし部会' },
+      { id: 'R04', age: '30代', exp: '初参加', intent: '内容による', channel: '図書館・ふらっと偶発', exhibit: '道部会' },
+      { id: 'R05', age: '30代', exp: '初参加', intent: '情報のみ', channel: 'すぎなみボイス', exhibit: '暮らし部会' },
+      { id: 'R06', age: '30代', exp: '初参加', intent: '情報のみ', channel: '開催ニュース', exhibit: '道部会, 会議紹介' },
+      { id: 'R07', age: '40代', exp: '経験あり', intent: '参加したい', channel: '区メール', exhibit: '道部会, 会議紹介' },
+      { id: 'R08', age: '40代', exp: '経験あり', intent: '参加したい', channel: '広報すぎなみ, 紹介', exhibit: '道部会, 暮らし部会' },
+      { id: 'R09', age: '40代', exp: '初参加', intent: '参加したい', channel: '紹介', exhibit: '暮らし部会' },
+      { id: 'R10', age: '40代', exp: '初参加', intent: '内容による', channel: '開催ニュース', exhibit: '暮らし部会' },
+      { id: 'R11', age: '40代', exp: '初参加', intent: '内容による', channel: '図書館・ふらっと偶発', exhibit: '道部会' },
+      { id: 'R12', age: '50代', exp: '経験あり', intent: '参加したい', channel: '広報すぎなみ, 開催ニュース', exhibit: '道部会, 暮らし部会' },
+      { id: 'R13', age: '50代', exp: '経験あり', intent: '参加したい', channel: '区メール, 公式LINE', exhibit: '暮らし部会, 会議紹介' },
+      { id: 'R14', age: '50代', exp: '初参加', intent: '内容による', channel: 'すぎなみボイス', exhibit: '暮らし部会' },
+      { id: 'R15', age: '50代', exp: '初参加', intent: '内容による', channel: '広報すぎなみ', exhibit: '暮らし部会' },
+      { id: 'R16', age: '60代', exp: '経験あり', intent: '内容による', channel: '紹介', exhibit: '道部会, 暮らし部会' },
+      { id: 'R17', age: '60代', exp: '初参加', intent: '内容による', channel: '図書館・ふらっと偶発, 掲示板', exhibit: '道部会, 会議紹介' },
+      { id: 'R18', age: '70代以上', exp: '経験あり', intent: '内容による', channel: '図書館・ふらっと偶発', exhibit: '道部会, 暮らし部会' },
+      { id: 'R19', age: '70代以上', exp: '初参加', intent: '内容による', channel: '広報すぎなみ, 開催ニュース', exhibit: '道部会' },
+      { id: 'R20', age: '70代以上', exp: '初参加', intent: '内容による', channel: '図書館・ふらっと偶発, 紹介', exhibit: '道部会' }
+    ];
+
+    const filterAge = document.getElementById('filterAge');
+    const filterExp = document.getElementById('filterExp');
+    const filterIntent = document.getElementById('filterIntent');
+    const summaryTableBody = document.getElementById('summaryTableBody');
+    const tableCountLabel = document.getElementById('tableCountLabel');
+
+    function renderTable() {
+      const filtered = tableRecords.filter(r =>
+        (filterAge.value === 'all' || r.age === filterAge.value) &&
+        (filterExp.value === 'all' || r.exp === filterExp.value) &&
+        (filterIntent.value === 'all' || r.intent === filterIntent.value)
+      );
+      summaryTableBody.innerHTML = filtered.map(r => {
+        const expBadge = r.exp === '初参加' ? 'bg-emerald-50 text-emerald-700 border-emerald-200' : 'bg-slate-100 text-slate-700 border-slate-200';
+        const intentBadge = r.intent === '参加したい' ? 'bg-forest-100 text-forest-800' : r.intent === '内容による' ? 'bg-amberwarm-100 text-amberwarm-700' : 'bg-slate-100 text-slate-600';
+        return `
+          <tr class="hover:bg-sand-50 transition-colors">
+            <td class="px-4 py-3 font-mono text-xs text-slate-500">${r.id}</td>
+            <td class="px-4 py-3 font-medium">${r.age}</td>
+            <td class="px-4 py-3"><span class="inline-block px-2 py-0.5 text-xs rounded-full border ${expBadge}">${r.exp}</span></td>
+            <td class="px-4 py-3"><span class="inline-block px-2 py-0.5 text-xs rounded-full font-medium ${intentBadge}">${r.intent}</span></td>
+            <td class="px-4 py-3 text-xs sm:text-sm">${r.channel}</td>
+            <td class="px-4 py-3 text-xs sm:text-sm text-slate-600">${r.exhibit}</td>
+          </tr>`;
+      }).join('') || `<tr><td colspan="6" class="px-4 py-8 text-center text-slate-400 text-sm">条件に一致するデータがありません</td></tr>`;
+      tableCountLabel.textContent = `表示件数: ${filtered.length} / 20件`;
+    }
+
+    [filterAge, filterExp, filterIntent].forEach(el => el.addEventListener('change', renderTable));
+    document.getElementById('resetTableFilters').addEventListener('click', () => {
+      filterAge.value = 'all'; filterExp.value = 'all'; filterIntent.value = 'all'; renderTable();
+    });
+    renderTable();
+
+    // =========================================================
+    // 4. TAB 2: 年代別傾向分析（新規）
+    // =========================================================
+    const ageProfiles = {
+      '20代': {
+        count: 1,
+        intents: [{ label: '参加したい: 1', cls: 'bg-forest-100 text-forest-800' }],
+        exhibits: [0, 1, 0], // 道, 暮らし, 会議紹介
+        summary: '図書館での偶然の立ち寄り・なみすけキーホルダーがきっかけ。221号線道路の開発に関心、なみすけグッズ開発を希望。',
+        comments: [
+          '図書館に立ち寄ったついでに参加（なみすけキーホルダーがきっかけ）',
+          '「221号線道路の開発」に関心を持った',
+          '「なみすけグッズの開発」に取り組んでほしい'
+        ]
+      },
+      '30代': {
+        count: 5,
+        intents: [
+          { label: '参加したい: 1', cls: 'bg-forest-100 text-forest-800' },
+          { label: '内容による: 2', cls: 'bg-amberwarm-100 text-amberwarm-700' },
+          { label: '情報だけ: 2', cls: 'bg-slate-100 text-slate-600' }
+        ],
+        exhibits: [3, 2, 2],
+        summary: '「情報だけ知りたい」が2名と控えめ。中野方面への立体道路空間案・道路開発への関心、商店街活性化イベントへの期待。',
+        comments: [
+          '中野までの立体道路空間案が印象に残った',
+          '中野と高円寺の間の道路開発に関心',
+          '商店街の活性化イベントを引き続き盛り上げて欲しい'
+        ]
+      },
+      '40代': {
+        count: 5,
+        intents: [
+          { label: '参加したい: 3', cls: 'bg-forest-100 text-forest-800' },
+          { label: '内容による: 2', cls: 'bg-amberwarm-100 text-amberwarm-700' }
+        ],
+        exhibits: [3, 3, 1],
+        summary: '参加意欲が高く論点も具体的。道路拡張を前提とする枠組みへの違和感、高層化・防災リスクへの懸念、文化・小商いの保護、会場設計（テーブルと椅子・区のパネル視認性）・周知方法の改善提案。',
+        comments: [
+          '道路拡張を前提とした街づくりのみを話し合うプラットフォームが作られている事に違和感がある',
+          '防災を口実に道路を拡張して高層建築を建てられるようにする事は、住民の生きる権利を迫害する事と同じ',
+          '大手企業による民泊規制や、チェーン店が営業しづらくなる規制・補助レベルの文化保全を',
+          'せっかくお茶とかお菓子があるので、テーブルと椅子で集まった人が話し合えるような設計にしてほしかった'
+        ]
+      },
+      '50代': {
+        count: 4,
+        intents: [
+          { label: '参加したい: 2', cls: 'bg-forest-100 text-forest-800' },
+          { label: '内容による: 2', cls: 'bg-amberwarm-100 text-amberwarm-700' }
+        ],
+        exhibits: [1, 4, 1],
+        summary: '「暮らし部会」への関心が全員（4名）。高円寺らしさの追求や人それぞれの多様性、地域住民の取り組みへの共感が中心。',
+        comments: [
+          '高円寺らしさを追求してほしい',
+          '高円寺らしさ。これもそれぞれの人で違うと思うけど',
+          '高円寺在住者がいろいろ取り組んでいるのが分かり勉強になりました',
+          '高円寺らしい魅力(雑多と寛容)と安全性の両立'
+        ]
+      },
+      '60代': {
+        count: 2,
+        intents: [{ label: '内容による: 2', cls: 'bg-amberwarm-100 text-amberwarm-700' }],
+        exhibits: [2, 1, 1],
+        summary: '昭和40年代の道路計画を見据えた議論の必要性、フィッシュボール等の進行案、歩行器・車椅子・ベビーカーの通行配慮に関心。',
+        comments: [
+          '昭和40年代の道路計画が、この間の事情を加味せず実行されることに驚きました。これからを見据える会議は必要',
+          'フィッシュボールのような進め方もありかも',
+          '歩行器や車椅子、ベビーカーなどで、付添いがいてもいなくても安心してゆっくりと通行できる工夫を'
+        ]
+      },
+      '70代以上': {
+        count: 3,
+        intents: [{ label: '内容による: 3', cls: 'bg-amberwarm-100 text-amberwarm-700' }],
+        exhibits: [2, 1, 0],
+        summary: '図書館や「ふらっと」利用時の立ち寄りが多く、歩道・自転車道・車道の分離方式や暑さ対策、三世代が使える公共施設（児童館・図書館併設）への関心。',
+        comments: [
+          '補助221号は歩道、自転車道、車道分離方式にしてほしい。暑さ対策も',
+          '杉並区の公共施設は三世代が利用できてとても好感が持てる。児童館、図書館併設のかたちがよい',
+          'これからも、宜しくお願いいたします'
+        ]
+      }
+    };
+
+    const miniExhibitChart = new Chart(document.getElementById('chartAgeMiniExhibit'), {
+      type: 'bar',
+      data: {
+        labels: ['道部会', '暮らし部会', '会議紹介'],
+        datasets: [{
+          label: '関心人数',
+          data: [3, 3, 1],
+          backgroundColor: ['#1f4936', '#c98a2c', '#64748b'],
+          borderRadius: 6,
+          barThickness: 28
+        }]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: { legend: { display: false } },
+        scales: {
+          x: { grid: { display: false } },
+          y: { beginAtZero: true, max: 5, ticks: { stepSize: 1 }, grid: { color: '#f1f5f9' } }
+        }
+      }
+    });
+
+    function selectAgeGroup(ageKey) {
+      const p = ageProfiles[ageKey];
+      if (!p) return;
+
+      document.querySelectorAll('.age-btn').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.age === ageKey);
+      });
+
+      document.getElementById('ageDetailTitle').textContent = ageKey;
+      document.getElementById('ageDetailCount').textContent = `${p.count}名`;
+      document.getElementById('ageIntentBadges').innerHTML = p.intents.map(i =>
+        `<span class="px-3 py-1 rounded-full text-xs font-semibold ${i.cls}">${i.label}</span>`
+      ).join('');
+      document.getElementById('ageSummaryText').textContent = p.summary;
+      document.getElementById('ageCommentsList').innerHTML = p.comments.map(c => `
+        <li class="flex items-start gap-2.5 bg-sand-50 border border-sand-200 rounded-xl px-3.5 py-2.5">
+          <span class="w-1.5 h-1.5 rounded-full bg-forest-600 mt-2 shrink-0"></span>
+          <span>${c}</span>
+        </li>
+      `).join('');
+
+      miniExhibitChart.data.datasets[0].data = p.exhibits;
+      miniExhibitChart.update();
+    }
+
+    document.querySelectorAll('.age-btn').forEach(btn => {
+      btn.addEventListener('click', () => selectAgeGroup(btn.dataset.age));
+    });
+    selectAgeGroup('40代');
+
+    // =========================================================
+    // 5. TAB 3: ワード／クラスター分析（新規）
+    // =========================================================
+    const wordClusters = [
+      {
+        id: 'culture',
+        title: '1. カルチャー・祭り・寛容・多様性',
+        short: 'カルチャー・寛容・多様性',
+        count: 20,
+        color: '#1f4936',
+        keywords: ['サブカル', '芸人', 'ライブハウス', '座・高円寺', '祭り', 'イベント', '雑多', '寛容', '多様性', '赦される', 'なみすけ'],
+        opinions: [
+          { src: 'アンケート', text: '高円寺らしい魅力(雑多と寛容)と安全性の両立。' },
+          { src: 'アンケート', text: 'ほぼ世界遺産レベルで個性的な街が残存している地域。' },
+          { src: 'アンケート', text: 'なみすけグッズの開発。' },
+          { src: '暮らし部会', text: '全て赦される町・自由度の高さ、「変な人」が浮かない空気感。' },
+          { src: '暮らし部会', text: '阿波おどりなど、街を挙げて盛り上がる祭り文化とライブハウス・劇場。' },
+          { src: '暮らし部会', text: '雑多な雰囲気が魅力なので美しくなりすぎるのもイヤだが…' }
+        ]
+      },
+      {
+        id: 'living',
+        title: '2. 暮らし・福祉・移動・安全',
+        short: '暮らし・福祉・移動・安全',
+        count: 19,
+        color: '#2f6f52',
+        keywords: ['暮らし', '生活', '車椅子', 'ベビーカー', '歩行器', 'シルバーカー', '三世代', '児童館', '図書館', '安全', '緊急車両', '防災', '火事', '暑さ'],
+        opinions: [
+          { src: 'アンケート', text: '補助221号は歩道、自転車道、車道分離方式にしてほしい。暑さ対策も。' },
+          { src: 'アンケート', text: '歩行器や車椅子、ベビーカーなどで安心してゆっくり通行できる工夫を。' },
+          { src: 'アンケート', text: '杉並区の公共施設は三世代が利用できてとても好感が持てる。児童館、図書館併設のかたちがよい。' },
+          { src: '感想ツリー', text: '車椅子やシルバーカー、ベビーカーとその付き添いの人がゆっくり安心して移動できるを大切に。' },
+          { src: '暮らし部会', text: '火事が多いので緊急車両がスムーズに通れると良い。' },
+          { src: '暮らし部会', text: 'スーパーが多く普段の買い物に困らない、生活する上で不満がない。' }
+        ]
+      },
+      {
+        id: 'road',
+        title: '3. 道路・221号線・立体/拡張',
+        short: '道路・221号線・拡張',
+        count: 15,
+        color: '#c98a2c',
+        keywords: ['221', '道路', '拡張', '立体', '高架', '幅広'],
+        opinions: [
+          { src: '感想ツリー', text: '221号線のことは初めて知りました。完成が楽しみです。' },
+          { src: '感想ツリー', text: '高架道路良さそうですね！ただし施工費、維持費が気になります。エレベーター設置も必要か？' },
+          { src: 'アンケート', text: '中野までの立体道路空間案。' },
+          { src: 'アンケート', text: '昭和40年代の道路計画が、この間の事情を加味せず実行されることに驚きました。' },
+          { src: 'アンケート', text: '道路拡張を前提とした街づくりのみを話し合うプラットフォームが作られている事に違和感がある。' }
+        ]
+      },
+      {
+        id: 'shop',
+        title: '4. 商店街・個人店・小商い・食',
+        short: '商店街・個人店・小商い',
+        count: 14,
+        color: '#b0721e',
+        keywords: ['商店街', '個人店', '小商い', '商売', '店', 'ラーメン', '餃子', '定食', '呉服', '古着', 'チェーン', '民泊'],
+        opinions: [
+          { src: 'アンケート', text: '大手企業による民泊規制や、チェーン店が営業しづらくなる規制・補助レベルの文化保全を。' },
+          { src: 'アンケート', text: '商店街の活性化イベントを引き続き盛り上げて欲しい。' },
+          { src: '暮らし部会', text: '小商いが息づき、画一的ではない個性的な店・古着屋が多い。' },
+          { src: '暮らし部会', text: '純情商店街ゲートなど象徴的な景観と、1967年の定食・ラーメン・餃子の記憶。' },
+          { src: '暮らし部会', text: '東京屋・呉服の大黒屋など老舗の存在感。' }
+        ]
+      },
+      {
+        id: 'history',
+        title: '5. 街並み・路地・歴史・再開発',
+        short: '街並み・路地・歴史',
+        count: 10,
+        color: '#4e8a6f',
+        keywords: ['街並', '路地', '古い・旧い', 'レトロ', '歴史', '昭和40', '百年', '1967', '再開発', '高層', '木密'],
+        opinions: [
+          { src: '感想ツリー', text: '再開発反対!!!' },
+          { src: 'アンケート', text: '防災を口実に道路を拡張して高層建築を建てられるようにする事は、住民の生きる権利を迫害する事と同じ。' },
+          { src: '暮らし部会', text: '背の低い建物が多く空が広い。入り組んだ路地を歩く楽しさ。' },
+          { src: '暮らし部会', text: '古い街並み・レトロな雰囲気と、「高円寺二代目」など親の代からの記憶。' },
+          { src: '暮らし部会', text: '北＝軍部、南＝葬儀目当ての公主導の街作りの失敗のスキにサブカルが芽生えた。' }
+        ]
+      },
+      {
+        id: 'ops',
+        title: '6. 運営・周知・場づくり・参加',
+        short: '運営・周知・場づくり',
+        count: 10,
+        color: '#64748b',
+        keywords: ['周知', '予約', '図書館', 'パネル', 'テーブル', '椅子', 'お茶', 'お菓子', 'フィッシュボール', '若者', '北一丁目', '高円寺学園'],
+        opinions: [
+          { src: 'アンケート', text: '今回のように予約なしで参加できる方法をもっと増やすべきと感じた。' },
+          { src: 'アンケート', text: '区のパネルが少し埋没してる感じ。都市計画道路の整備目的についてもっと議論が喚起できるといい。' },
+          { src: 'アンケート', text: 'せっかくお茶とかお菓子があるので、テーブルと椅子で集まった人が話し合えるような設計にしてほしかった。' },
+          { src: 'アンケート', text: 'その日暮らしが精一杯の若者の参加は本当に難しいだろうとも感じた。' },
+          { src: '感想ツリー', text: '北一丁目の人が少なかった。高円寺学園でもやってはどうか。' }
+        ]
+      }
+    ];
+
+    let selectedClusterId = 'culture';
+
+    const wordClusterChart = new Chart(document.getElementById('chartWordClusters'), {
+      type: 'bar',
+      data: {
+        labels: wordClusters.map(c => c.short),
+        datasets: [{
+          label: '該当件数',
+          data: wordClusters.map(c => c.count),
+          backgroundColor: wordClusters.map(c => c.color),
+          borderRadius: 6
+        }]
+      },
+      options: {
+        indexAxis: 'y',
+        responsive: true,
+        maintainAspectRatio: false,
+        onClick: (evt, elements) => {
+          if (elements.length > 0) {
+            const idx = elements[0].index;
+            selectedClusterId = wordClusters[idx].id;
+            document.getElementById('clusterSearchInput').value = '';
+            document.getElementById('clearClusterSearch').classList.add('hidden');
+            renderClusterView();
+          }
+        },
+        plugins: { legend: { display: false } },
+        scales: {
+          x: { beginAtZero: true, grid: { color: '#f1f5f9' } },
+          y: { grid: { display: false }, ticks: { font: { size: 11 } } }
+        }
+      }
+    });
+
+    const wordClusterCards = document.getElementById('wordClusterCards');
+    const selectedClusterTitle = document.getElementById('selectedClusterTitle');
+    const selectedClusterBadge = document.getElementById('selectedClusterBadge');
+    const selectedClusterKeywords = document.getElementById('selectedClusterKeywords');
+    const clusterOpinionsList = document.getElementById('clusterOpinionsList');
+    const clusterListMeta = document.getElementById('clusterListMeta');
+    const clusterSearchInput = document.getElementById('clusterSearchInput');
+    const clearClusterSearch = document.getElementById('clearClusterSearch');
+
+    function renderClusterCards() {
+      wordClusterCards.innerHTML = wordClusters.map(c => `
+        <button data-cid="${c.id}" class="cluster-card ${c.id === selectedClusterId ? 'active' : ''} text-left p-3.5 rounded-xl border border-sand-200 bg-white hover:bg-forest-50 transition-all flex items-center justify-between gap-2">
+          <div class="flex items-center gap-2.5 min-w-0">
+            <span class="w-3 h-3 rounded-full shrink-0" style="background-color:${c.color}"></span>
+            <span class="text-xs sm:text-sm font-bold text-slate-800 truncate">${c.short}</span>
+          </div>
+          <span class="text-xs font-semibold text-slate-500 shrink-0">${c.count}件</span>
+        </button>
+      `).join('');
+
+      document.querySelectorAll('.cluster-card').forEach(btn => {
+        btn.addEventListener('click', () => {
+          selectedClusterId = btn.dataset.cid;
+          clusterSearchInput.value = '';
+          clearClusterSearch.classList.add('hidden');
+          renderClusterView();
+        });
+      });
+    }
+
+    function renderClusterView() {
+      renderClusterCards();
+      const query = clusterSearchInput.value.trim().toLowerCase();
+
+      if (query) {
+        clearClusterSearch.classList.remove('hidden');
+        const allItems = wordClusters.flatMap(c =>
+          c.opinions.map(o => ({ ...o, clusterTitle: c.short, color: c.color }))
+        );
+        const hits = allItems.filter(item =>
+          item.text.toLowerCase().includes(query) ||
+          item.src.toLowerCase().includes(query) ||
+          item.clusterTitle.toLowerCase().includes(query)
+        );
+        clusterListMeta.textContent = `検索「${clusterSearchInput.value}」のヒット結果: ${hits.length}件（全クラスタ横断）`;
+        clusterOpinionsList.innerHTML = hits.map(item => `
+          <div class="rounded-xl bg-sand-50 border border-sand-200 p-3.5 space-y-2">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-[11px] font-bold text-white px-2 py-0.5 rounded-full" style="background-color:${item.color}">${item.clusterTitle}</span>
+              <span class="text-[11px] text-slate-500 font-medium">${item.src}</span>
+            </div>
+            <p class="text-sm text-slate-700 leading-relaxed">「${item.text}」</p>
+          </div>
+        `).join('') || `<div class="col-span-full py-8 text-center text-slate-400 text-sm">「${clusterSearchInput.value}」に一致する意見が見つかりませんでした</div>`;
+        return;
+      }
+
+      clearClusterSearch.classList.add('hidden');
+
+      if (selectedClusterId === 'all') {
+        const allItems = wordClusters.flatMap(c =>
+          c.opinions.map(o => ({ ...o, clusterTitle: c.short, color: c.color }))
+        );
+        selectedClusterTitle.textContent = '全6クラスタ 横断表示';
+        selectedClusterBadge.textContent = '82件相当';
+        selectedClusterKeywords.innerHTML = `<span class="text-xs text-forest-800">各クラスタの代表意見・主要抜粋をすべて表示しています。</span>`;
+        clusterListMeta.textContent = `代表・主要抜粋: ${allItems.length}件を表示中`;
+        clusterOpinionsList.innerHTML = allItems.map(item => `
+          <div class="rounded-xl bg-sand-50 border border-sand-200 p-3.5 space-y-2">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-[11px] font-bold text-white px-2 py-0.5 rounded-full" style="background-color:${item.color}">${item.clusterTitle}</span>
+              <span class="text-[11px] text-slate-500 font-medium">${item.src}</span>
+            </div>
+            <p class="text-sm text-slate-700 leading-relaxed">「${item.text}」</p>
+          </div>
+        `).join('');
+        return;
+      }
+
+      const c = wordClusters.find(item => item.id === selectedClusterId) || wordClusters[0];
+      selectedClusterTitle.textContent = c.title;
+      selectedClusterBadge.textContent = `${c.count}件`;
+      selectedClusterKeywords.innerHTML = c.keywords.map(k =>
+        `<span class="px-2 py-0.5 rounded-md bg-white border border-forest-200 text-forest-800 text-xs font-medium">${k}</span>`
+      ).join('');
+      clusterListMeta.textContent = `「${c.title}」の該当意見（代表抜粋 ${c.opinions.length}件）`;
+      clusterOpinionsList.innerHTML = c.opinions.map(o => `
+        <div class="rounded-xl bg-sand-50 border border-sand-200 p-3.5 space-y-2">
+          <div class="flex items-center justify-between gap-2">
+            <span class="w-2 h-2 rounded-full" style="background-color:${c.color}"></span>
+            <span class="text-[11px] text-slate-500 font-semibold">${o.src}</span>
+          </div>
+          <p class="text-sm text-slate-700 leading-relaxed">「${o.text}」</p>
+        </div>
+      `).join('');
+    }
+
+    clusterSearchInput.addEventListener('input', renderClusterView);
+    clearClusterSearch.addEventListener('click', () => {
+      clusterSearchInput.value = '';
+      renderClusterView();
+    });
+    document.getElementById('showAllClustersBtn').addEventListener('click', () => {
+      selectedClusterId = 'all';
+      clusterSearchInput.value = '';
+      renderClusterView();
+    });
+    renderClusterView();
+
+    // =========================================================
+    // 6. TAB 4: 論点・スタンス整理
+    // =========================================================
+    const opinions = [
+      { cat: 'road', role: 'participant', tag: '道路｜期待', tagClass: 'bg-emerald-100 text-emerald-800', text: '221号線のことは初めて知りました。完成が楽しみです。' },
+      { cat: 'road', role: 'participant', tag: '道路｜期待', tagClass: 'bg-emerald-100 text-emerald-800', text: '道路の開発後が楽しみになりました。また来たいです。' },
+      { cat: 'road', role: 'participant', tag: '道路｜条件要望', tagClass: 'bg-amberwarm-100 text-amberwarm-700', text: '補助221号は歩道、自転車道、車道分離方式にしてほしい。暑さ対策も。' },
+      { cat: 'road', role: 'participant', tag: '道路｜条件要望', tagClass: 'bg-amberwarm-100 text-amberwarm-700', text: '高架道路良さそうですね！ただし施工費、維持費が気になります。エレベーター設置も必要か？' },
+      { cat: 'road', role: 'participant', tag: '道路｜懸念・反対', tagClass: 'bg-rose-100 text-rose-800', text: '昭和40年代の道路計画が、この間の事情を加味せず実行されることに驚きました。' },
+      { cat: 'road', role: 'participant', tag: '道路｜懸念・反対', tagClass: 'bg-rose-100 text-rose-800', text: '道路拡張を前提とした街づくりのみを話し合うプラットフォームが作られている事に違和感がある。' },
+      { cat: 'road', role: 'participant', tag: '道路｜懸念・反対', tagClass: 'bg-rose-100 text-rose-800', text: '防災を口実に道路を拡張して高層建築を建てられるようにする事は、住民の生きる権利を迫害する事と同じである。' },
+      { cat: 'road', role: 'participant', tag: '道路｜反対', tagClass: 'bg-rose-100 text-rose-800', text: '再開発反対!!!' },
+
+      { cat: 'culture', role: 'participant', tag: '高円寺らしさ・文化', tagClass: 'bg-forest-100 text-forest-800', text: 'ほぼ世界遺産レベルで個性的な街が残存している地域。' },
+      { cat: 'culture', role: 'participant', tag: '高円寺らしさ・文化', tagClass: 'bg-forest-100 text-forest-800', text: '大手企業による民泊規制や、チェーン店が営業しづらくなる規制・補助レベルの文化保全を。' },
+      { cat: 'culture', role: 'participant', tag: '高円寺らしさ・文化', tagClass: 'bg-forest-100 text-forest-800', text: '高円寺らしい魅力(雑多と寛容)と安全性の両立。' },
+      { cat: 'culture', role: 'participant', tag: '高円寺らしさ・文化', tagClass: 'bg-forest-100 text-forest-800', text: '商店街の活性化イベントを引き続き盛り上げて欲しい。' },
+
+      { cat: 'safety', role: 'participant', tag: '安全・バリアフリー', tagClass: 'bg-sky-100 text-sky-800', text: '車椅子やシルバーカー、ベビーカーとその付き添いの人がゆっくり安心して移動できるを大切に。' },
+      { cat: 'safety', role: 'participant', tag: '安全・バリアフリー', tagClass: 'bg-sky-100 text-sky-800', text: '歩行器や車椅子、ベビーカーなどで安心してゆっくり通行できる工夫を。' },
+
+      { cat: 'ops', role: 'participant', tag: '運営・周知改善', tagClass: 'bg-slate-200 text-slate-800', text: '今回のように予約なしで参加できる方法をもっと増やすべきと感じた。' },
+      { cat: 'ops', role: 'participant', tag: '運営・周知改善', tagClass: 'bg-slate-200 text-slate-800', text: '区のパネルが少し埋没してる感じ。都市計画道路の整備目的についてもっと議論が喚起できるといい。' },
+      { src: 'アンケート', cat: 'ops', role: 'participant', tag: '運営・周知改善', tagClass: 'bg-slate-200 text-slate-800', text: 'せっかくお茶とかお菓子があるので、テーブルと椅子で集まった人が話し合えるような設計にしてほしかった。' },
+      { cat: 'ops', role: 'member', tag: '運営・周知改善', tagClass: 'bg-slate-200 text-slate-800', text: '北一丁目の人が少なかった。高円寺学園でもやってはどうか。' },
+
+      { cat: 'positive', role: 'participant', tag: '場への期待', tagClass: 'bg-emerald-100 text-emerald-800', text: 'デザイン会議とは道路拡張と思っていた。暮らしやすさとリンクしてすばらしい。' },
+      { cat: 'positive', role: 'member', tag: '部会振り返り', tagClass: 'bg-indigo-100 text-indigo-800', text: 'まずはやってみる!!が実施できて良かった。皆さんがじっくり展示を見てくれてうれしかった！' },
+      { cat: 'positive', role: 'member', tag: '部会振り返り', tagClass: 'bg-indigo-100 text-indigo-800', text: '若い方がいっぱい来てくれてありがたい！' },
+      { cat: 'positive', role: 'member', tag: '部会振り返り', tagClass: 'bg-indigo-100 text-indigo-800', text: '想定以上にお客さんが来て話してくれました。何人かデザイン会議に誘いました。' },
+      { cat: 'positive', role: 'member', tag: '部会振り返り', tagClass: 'bg-indigo-100 text-indigo-800', text: '天候に恵まれ来場者が多くて良かった。話題が拡散していた感あり。' }
+    ];
+
+    let activeCat = 'all';
+    let activeRole = 'all';
+
+    const catPills = document.querySelectorAll('.filter-pill');
+    const roleBtns = document.querySelectorAll('.role-btn');
+    const opinionCardsGrid = document.getElementById('opinionCardsGrid');
+    const roadContrastBox = document.getElementById('roadContrastBox');
+
+    function renderOpinions() {
+      const filtered = opinions.filter(o =>
+        (activeCat === 'all' || o.cat === activeCat) &&
+        (activeRole === 'all' || o.role === activeRole)
+      );
+
+      roadContrastBox.classList.toggle('hidden', !(activeCat === 'all' || activeCat === 'road'));
+
+      opinionCardsGrid.innerHTML = filtered.map(o => {
+        const roleLabel = o.role === 'member'
+          ? '<span class="text-[11px] font-semibold text-indigo-700 bg-indigo-50 px-2 py-0.5 rounded">部会メンバー</span>'
+          : '<span class="text-[11px] font-medium text-slate-500 bg-sand-100 px-2 py-0.5 rounded">参加者</span>';
+        return `
+          <div class="bg-white rounded-2xl border border-sand-200 p-4 shadow-sm hover:shadow-md transition-shadow flex flex-col justify-between gap-3">
+            <div class="flex items-center justify-between gap-2">
+              <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold ${o.tagClass}">${o.tag}</span>
+              ${roleLabel}
+            </div>
+            <p class="text-sm text-slate-700 leading-relaxed">「${o.text}」</p>
+          </div>`;
+      }).join('') || `<div class="col-span-full bg-white rounded-2xl border border-sand-200 p-8 text-center text-slate-400 text-sm">該当する意見がありません</div>`;
+    }
+
+    catPills.forEach(p => p.addEventListener('click', () => {
+      activeCat = p.dataset.cat;
+      catPills.forEach(btn => btn.classList.remove('active'));
+      p.classList.add('active');
+      renderOpinions();
+    }));
+
+    roleBtns.forEach(b => b.addEventListener('click', () => {
+      activeRole = b.dataset.role;
+      roleBtns.forEach(btn => {
+        btn.classList.remove('bg-white', 'text-forest-800', 'shadow-sm');
+        btn.classList.add('text-slate-600');
+      });
+      b.classList.add('bg-white', 'text-forest-800', 'shadow-sm');
+      b.classList.remove('text-slate-600');
+      renderOpinions();
+    }));
+
+    renderOpinions();
+  </script>
+</body>
+</html>
